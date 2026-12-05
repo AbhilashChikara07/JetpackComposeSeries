@@ -7,6 +7,7 @@ interface ApiService {
 
     @GET("movie/popular")
     suspend fun getPopularMovies(
+        @Query("language") language: String = "en-US",
         @Query("page") page: Int = 1
     ): MoviesResponse
 }

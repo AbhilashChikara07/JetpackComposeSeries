@@ -48,7 +48,11 @@ class MoviesViewModel(
                 }
 
                 is ResultState.Error -> {
-                    _moviesState.value = ResultState.Error(result.code, result.message)
+                    if (movieList.isEmpty()) {
+                        _moviesState.value = ResultState.Error(result.code, result.message)
+                    } else {
+                        isLastPage = true
+                    }
                 }
 
                 else -> Unit

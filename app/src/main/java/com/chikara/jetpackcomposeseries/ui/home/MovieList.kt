@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -53,6 +54,7 @@ fun MoviesList(viewModel: MoviesViewModel = viewModel()) {
         is ResultState.Success<*> -> {
             val movies = (state as ResultState.Success<List<Movie>>).data
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .background(color = colorResource(R.color.transparent)),
@@ -71,10 +73,18 @@ fun MoviesList(viewModel: MoviesViewModel = viewModel()) {
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "Error ${error.code ?: ""}: ${error.message ?: "Unknown"}",
-                    style = MaterialTheme.typography.bodyLarge
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Error ${error.code ?: ""}: ${error.message ?: "Unknown"}",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Button(onClick = { viewModel.fetchPopularMovies(page = 1) }) {
+                        Text(text = "Retry")
+                    }
+                }
             }
         }
     }
