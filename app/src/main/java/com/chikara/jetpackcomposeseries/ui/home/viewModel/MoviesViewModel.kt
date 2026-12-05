@@ -16,13 +16,35 @@ class MoviesViewModel(
     private val _moviesState = MutableStateFlow<ResultState<List<Movie>>>(ResultState.Loading)
     val moviesState: StateFlow<ResultState<List<Movie>>> = _moviesState
 
-    fun fetchPopularMovies(page: Int = 1) {
-        viewModelScope.launch {
-            _moviesState.value = ResultState.Loading
+    private val movieList = mutableListOf<Movie>()
+    private var currentPage = 1
+    private var isLoading = false
+    private var isLastPage = false
 
+    fun fetchPopularMovies(page: Int = 1) {
+        if (isLoading || isLastPage) return
+
+        isLoading = true
+        if (page == 1) {
+            // Only show loading for VERY first call
+            _moviesState.value = ResultState.Loading
+        }
+
+        viewModelScope.launch {
             when (val result = repository.getPopularMovies(page)) {
                 is ResultState.Success -> {
-                    _moviesState.value = ResultState.Success(result.data.results ?: emptyList())
+                    val newMovies = result.data.results ?: emptyList()
+
+                    if (newMovies.isEmpty()) {
+                        isLastPage = true
+                        isLoading = false
+                        return@launch
+                    }
+
+                    movieList.addAll(newMovies)
+                    currentPage = page
+
+                    _moviesState.value = ResultState.Success(movieList.toList())
                 }
 
                 is ResultState.Error -> {
@@ -31,6 +53,14 @@ class MoviesViewModel(
 
                 else -> Unit
             }
+
+            isLoading = false
+        }
+    }
+
+    fun loadNextPage() {
+        if (!isLoading && !isLastPage) {
+            fetchPopularMovies(currentPage + 1)
         }
     }
 }

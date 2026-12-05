@@ -22,7 +22,7 @@ import com.chikara.jetpackcomposeseries.R
 import com.chikara.jetpackcomposeseries.ui.auth.viewModel.AuthViewModel
 import com.chikara.jetpackcomposeseries.ui.common.BottomNavItemDataClass
 import com.chikara.jetpackcomposeseries.ui.common.CommonBottomNavigationBar
-import com.example.app.ui.movies.MoviesScreen
+import com.example.app.ui.movies.MoviesList
 
 @Composable
 fun HomeScreen(navController: NavController?, authViewModel: AuthViewModel?) {
@@ -57,7 +57,7 @@ fun HomeScreen(navController: NavController?, authViewModel: AuthViewModel?) {
             contentAlignment = Alignment.Center
         ) {
             when (selectedTab) {
-                0 -> MoviesScreen()
+                0 -> MoviesList()
                 1 -> Chat()
                 2 -> More(navController = navController, authViewModel = authViewModel)
             }

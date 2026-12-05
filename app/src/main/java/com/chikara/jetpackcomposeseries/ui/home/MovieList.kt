@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
 import androidx.compose.material3.MaterialTheme
@@ -22,13 +23,26 @@ import com.example.app.ui.common.GlideImageView
 import com.example.app.util.ResultState
 
 @Composable
-fun MoviesScreen(viewModel: MoviesViewModel = viewModel()) {
+fun MoviesList(viewModel: MoviesViewModel = viewModel()) {
     val state by viewModel.moviesState.collectAsState(initial = ResultState.Loading)
+    val listState = rememberLazyListState()
 
     LaunchedEffect(Unit) {
         if (viewModel.moviesState.value !is ResultState.Success) {
             viewModel.fetchPopularMovies()
         }
+    }
+
+    // 🔥 Detect end of list → Load next page
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+            .collect { lastIndex ->
+                val total = listState.layoutInfo.totalItemsCount
+
+                if (total > 0 && lastIndex == total - 1) {
+                    viewModel.loadNextPage()
+                }
+            }
     }
 
     when (state) {
