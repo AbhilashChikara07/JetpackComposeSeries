@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.chikara.jetpackcomposeseries.R
 import com.chikara.jetpackcomposeseries.ui.theme.AppTypography
@@ -15,7 +16,7 @@ fun Chat() {
         listOf("John: Hey there!", "Lisa: Let's meet tomorrow", "David: Got it!", "Emma: Thanks!")
     Column {
         Text(
-            text = "Chats",
+            text = stringResource(R.string.chats),
             style = AppTypography.headlineLarge[28]!!,
             color = colorResource(R.color.purple_700),
         )

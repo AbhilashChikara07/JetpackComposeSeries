@@ -14,4 +14,22 @@
 
     // Error Msg
     <string name="something_went_wrong">Something went wrong</string>
+    <string name="image_load_failed">Failed to load\nTap to retry</string>
+    <string name="image_load_failed_desc">Image load failed</string>
+    <string name="loaded_image_desc">Loaded image</string>
+    <string name="retry">Retry</string>
+    <string name="unknown">Unknown</string>
+    <string name="no_title">No Title</string>
+    <string name="release_date_format">Release: %1$s</string>
+    <string name="error_with_code">Error %1$s: %2$s</string>
+
+    <!-- Tabs & Screens -->
+    <string name="tab_movie">Movie</string>
+    <string name="tab_chat">Chat</string>
+    <string name="tab_more">More</string>
+    <string name="chats">Chats</string>
+    <string name="profile_info">Profile Info</string>
+    <string name="sample_profile_name">Name: Abhilash Chikara</string>
+    <string name="sample_profile_email">Email: abhilash@example.com</string>
+    <string name="sample_profile_password">Password: ********</string>
 </resources>

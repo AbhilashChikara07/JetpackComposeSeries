@@ -1,14 +1,12 @@
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.chikara.jetpackcomposeseries.R
@@ -20,14 +18,14 @@ import com.chikara.jetpackcomposeseries.ui.theme.AppTypography
 fun More(navController: NavController?, authViewModel: AuthViewModel?) {
     Column(horizontalAlignment = Alignment.Start) {
         Text(
-            text = "Profile Info",
+            text = stringResource(R.string.profile_info),
             style = AppTypography.headlineLarge[28]!!,
             color = colorResource(R.color.purple_700),
         )
         Spacer(modifier = Modifier.height(16.dp))
-        Text("Name: Abhilash Chikara", style = AppTypography.headlineMedium[16]!!)
-        Text("Email: abhilash@example.com", style = AppTypography.headlineMedium[16]!!)
-        Text("Password: ********", style = AppTypography.headlineMedium[16]!!)
+        Text(stringResource(R.string.sample_profile_name), style = AppTypography.headlineMedium[16]!!)
+        Text(stringResource(R.string.sample_profile_email), style = AppTypography.headlineMedium[16]!!)
+        Text(stringResource(R.string.sample_profile_password), style = AppTypography.headlineMedium[16]!!)
 
         Spacer(modifier = Modifier.height(45.dp))
 

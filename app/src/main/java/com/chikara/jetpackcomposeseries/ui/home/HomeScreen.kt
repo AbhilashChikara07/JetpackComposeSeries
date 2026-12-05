@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.chikara.jetpackcomposeseries.R
@@ -32,9 +33,9 @@ fun HomeScreen(navController: NavController?, authViewModel: AuthViewModel?) {
     var selectedTab by remember { mutableStateOf(0) }
 
     val bottomItems = listOf(
-        BottomNavItemDataClass("Movie", icon = Icons.Default.Home),
-        BottomNavItemDataClass("Chat", icon = Icons.Default.Email),
-        BottomNavItemDataClass("More", icon = Icons.Default.Settings)
+        BottomNavItemDataClass(stringResource(R.string.tab_movie), icon = Icons.Default.Home),
+        BottomNavItemDataClass(stringResource(R.string.tab_chat), icon = Icons.Default.Email),
+        BottomNavItemDataClass(stringResource(R.string.tab_more), icon = Icons.Default.Settings)
     )
 
     BackHandler { activity?.finishAffinity() }

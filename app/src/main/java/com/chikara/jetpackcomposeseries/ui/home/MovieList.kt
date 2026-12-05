@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -79,12 +80,16 @@ fun MoviesList(viewModel: MoviesViewModel = viewModel()) {
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     CommonTextView(
-                        text = "Error ${error.code ?: ""}: ${error.message ?: "Unknown"}",
+                        text = stringResource(
+                            R.string.error_with_code,
+                            error.code?.toString().orEmpty(),
+                            error.message ?: stringResource(R.string.unknown)
+                        ),
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.padding(16.dp)
                     )
                     Button(onClick = { viewModel.fetchPopularMovies(page = 1) }) {
-                        CommonTextView(text = "Retry")
+                        CommonTextView(text = stringResource(R.string.retry))
                     }
                 }
             }
@@ -114,7 +119,9 @@ fun MovieItem(movie: Movie) {
                     .fillMaxHeight()
             ) {
                 GlideImageView(
-                    imageUrl = "https://image.tmdb.org/t/p/w500${movie.poster_path}",
+                    imageUrl = movie.poster_path
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { "https://image.tmdb.org/t/p/w500$it" },
                     modifier = Modifier.fillMaxSize(),
                     size = 180.dp,
                     cornerRadius = 12.dp
@@ -132,7 +139,7 @@ fun MovieItem(movie: Movie) {
                 CommonTextView(
                     style = AppTypography.headlineLarge[14]!!,
                     color = colorResource(id = R.color.gray_900),
-                    text = movie.title ?: "No Title",
+                    text = movie.title ?: stringResource(R.string.no_title),
                     maxLines = 2
                 )
 
@@ -140,7 +147,10 @@ fun MovieItem(movie: Movie) {
 
                 CommonTextView(
                     style = AppTypography.headlineLarge[16]!!,
-                    text = "Release: ${movie.release_date ?: "Unknown"}",
+                    text = stringResource(
+                        R.string.release_date_format,
+                        movie.release_date ?: stringResource(R.string.unknown)
+                    ),
                     maxLines = 2
                 )
             }
