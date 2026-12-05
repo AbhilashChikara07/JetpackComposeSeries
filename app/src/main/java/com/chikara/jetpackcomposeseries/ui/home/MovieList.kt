@@ -10,14 +10,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.chikara.jetpackcomposeseries.R
+import com.chikara.jetpackcomposeseries.ui.composableWidget.CommonTextView
 import com.chikara.jetpackcomposeseries.ui.theme.AppTypography
 import com.example.app.data.remote.Movie
 import com.example.app.ui.common.GlideImageView
@@ -77,12 +78,13 @@ fun MoviesList(viewModel: MoviesViewModel = viewModel()) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
+                    CommonTextView(
                         text = "Error ${error.code ?: ""}: ${error.message ?: "Unknown"}",
-                        style = MaterialTheme.typography.bodyLarge
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(16.dp)
                     )
                     Button(onClick = { viewModel.fetchPopularMovies(page = 1) }) {
-                        Text(text = "Retry")
+                        CommonTextView(text = "Retry")
                     }
                 }
             }
@@ -127,33 +129,36 @@ fun MovieItem(movie: Movie) {
                     .padding(12.dp),
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(
+                CommonTextView(
+                    style = AppTypography.headlineLarge[14]!!,
+                    color = colorResource(id = R.color.gray_900),
                     text = movie.title ?: "No Title",
-                    style = AppTypography.headlineLarge[16]!!,
                     maxLines = 2
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                Text(
-                    text = "Release: ${movie.release_date ?: "Unknown"}",
+                CommonTextView(
                     style = AppTypography.headlineLarge[16]!!,
+                    text = "Release: ${movie.release_date ?: "Unknown"}",
+                    maxLines = 2
                 )
             }
         }
     }
 }
 
-//
-//@Preview(showBackground = true)
-//@Composable
-//fun PreviewMovieItem() {
-//    val sampleMovie = Movie(
-//        id = 1,
-//        title = "Inception",
-//        release_date = "2010-07-16",
-//        poster_path = "/qmDpIHrmpJINaRKAfWQfftjCdyi.jpg"
-//    )
-//
-//    MovieItem(movie = sampleMovie)
-//}
+
+@Preview(showBackground = true)
+@Composable
+fun PreviewMovieItem() {
+    val sampleMovie = Movie(
+        id = 1,
+        title = "Inception",
+        overview = "A thief who steals corporate secrets through dream-sharing technology.",
+        release_date = "2010-07-16",
+        poster_path = "/qmDpIHrmpJINaRKAfWQfftjCdyi.jpg"
+    )
+
+    MovieItem(movie = sampleMovie)
+}

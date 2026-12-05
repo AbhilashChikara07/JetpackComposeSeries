@@ -22,6 +22,7 @@ import com.chikara.jetpackcomposeseries.R
 import com.chikara.jetpackcomposeseries.ui.auth.viewModel.AuthState
 import com.chikara.jetpackcomposeseries.ui.auth.viewModel.AuthViewModel
 import com.chikara.jetpackcomposeseries.ui.common.CommonButton
+import com.chikara.jetpackcomposeseries.ui.composableWidget.CommonTextView
 import com.chikara.jetpackcomposeseries.ui.navigation.NavRoutes
 import com.chikara.jetpackcomposeseries.ui.theme.AppTypography
 import com.chikara.jetpackcomposeseries.utils.Logger
@@ -96,22 +97,28 @@ fun LoginScreen(
                     }
                 }
             )
-            Text(
-                text = stringResource(R.string.or),
-                style = AppTypography.headlineLarge[12]!!,
-                color = colorResource(R.color.purple_700),
+            CommonTextView(
+                text = stringResource(R.string.login)
             )
+//            Text(
+//                text = stringResource(R.string.or),
+//                style = AppTypography.headlineLarge[12]!!,
+//                color = colorResource(R.color.purple_700),
+//            )
 
             // Signup Button
-            Text(
-                text = stringResource(R.string.signup),
-                style = AppTypography.headlineLarge[16]!!,
-                color = colorResource(R.color.purple_700),
-                modifier = Modifier.clickable {
-                    Logger.e(_kLoginTag, "You Click Signup Button")
-                    navController!!.navigate(NavRoutes.SignupScreen.route)
-                }
+            CommonTextView(
+                text = stringResource(R.string.login)
             )
+//            Text(
+//                text = stringResource(R.string.signup),
+//                style = AppTypography.headlineLarge[16]!!,
+//                color = colorResource(R.color.purple_700),
+//                modifier = Modifier.clickable {
+//                    Logger.e(_kLoginTag, "You Click Signup Button")
+//                    navController!!.navigate(NavRoutes.SignupScreen.route)
+//                }
+//            )
         }
 
         // Snackbar Host at the bottom
