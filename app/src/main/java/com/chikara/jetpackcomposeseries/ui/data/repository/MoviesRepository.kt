@@ -4,6 +4,7 @@ import com.chikara.jetpackcomposeseries.utils.Logger
 import com.example.app.data.remote.MoviesResponse
 import com.example.app.data.remote.RetrofitClient
 import com.example.app.util.ResultState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
@@ -21,6 +22,8 @@ class MoviesRepository {
             try {
                 val response = api.getPopularMovies(language = language, page = page)
                 ResultState.Success(response)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: HttpException) {
                 Logger.e("MoviesRepository", "HTTP ${e.code()}: ${e.message()}", e)
                 fallbackOrError(page, e.code(), e.message())

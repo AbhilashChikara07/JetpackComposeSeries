@@ -2,9 +2,11 @@ package com.example.app.ui.movies
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chikara.jetpackcomposeseries.utils.Logger
 import com.example.app.data.remote.Movie
 import com.example.app.data.repository.MoviesRepository
 import com.example.app.util.ResultState
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -21,6 +23,16 @@ class MoviesViewModel(
     private var isLoading = false
     private var isLastPage = false
 
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Logger.e("MoviesViewModel", "Unhandled coroutine exception", throwable)
+        isLoading = false
+        if (movieList.isEmpty()) {
+            _moviesState.value = ResultState.Error(null, throwable.localizedMessage)
+        } else {
+            isLastPage = true
+        }
+    }
+
     fun fetchPopularMovies(page: Int = 1) {
         if (isLoading || isLastPage) return
 
@@ -30,7 +42,7 @@ class MoviesViewModel(
             _moviesState.value = ResultState.Loading
         }
 
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             when (val result = repository.getPopularMovies(page)) {
                 is ResultState.Success -> {
                     val newMovies = result.data.results ?: emptyList()

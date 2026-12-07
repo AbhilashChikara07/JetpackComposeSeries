@@ -64,7 +64,9 @@ app/src/main/java/com/chikara/jetpackcomposeseries/
     ├── home/
     │   ├── HomeScreen.kt                    # pkg: com.chikara.jetpackcomposeseries.ui.main
     │   ├── MovieList.kt                     # pkg: com.example.app.ui.movies
-    │   └── viewModel/MoviesViewModel.kt     # pkg: com.example.app.ui.movies
+    │   └── viewModel/
+    │       ├── MoviesViewModel.kt           # pkg: com.example.app.ui.movies
+    │       └── MoviesViewModelFactory.kt    # pkg: com.example.app.ui.movies
     ├── model/MoviesResponse.kt              # pkg: com.example.app.data.remote
     ├── more/More.kt                         # (no package declaration) fun More(...)
     ├── navigation/
@@ -104,15 +106,17 @@ app/src/main/java/com/chikara/jetpackcomposeseries/
    - `sealed class ResultState<out T>`: `Success(data)`, `Error(code, message)`, `Loading`.
 5. **Repository & Offline/Blocked Fallback (`ui/data/repository/MoviesRepository.kt` & `MoviesFallbackData.kt`):**
    - Executes `api.getPopularMovies` on `Dispatchers.IO`.
-   - Catches `HttpException`, `IOException`, and `Exception` and logs them via `Logger.e("MoviesRepository", ...)`.
+   - Rethrows `CancellationException` and catches `HttpException`, `IOException`, and `Exception` (logged via `Logger.e("MoviesRepository", ...)`).
    - **Page-1 fallback:** If `page == 1` fails (for example when `api.themoviedb.org` is unreachable or DNS-blocked by an ISP), `MoviesRepository` logs a warning and returns `ResultState.Success(MoviesFallbackData.getPopularMoviesPage1())` parsed via `Gson`.
    - For `page > 1`, errors return `ResultState.Error(code, message)` so fallback items are not duplicated on scroll.
-6. **ViewModel (`ui/home/viewModel/MoviesViewModel.kt`):**
+6. **ViewModel & Factory (`ui/home/viewModel/MoviesViewModel.kt`, `MoviesViewModelFactory.kt`):**
+   - `MoviesViewModel` is instantiated through `MoviesViewModelFactory`.
+   - Uses a `CoroutineExceptionHandler` attached to `viewModelScope.launch(exceptionHandler)` as a safety net for uncaught coroutine exceptions (logs via `Logger.e`, resets `isLoading`, and emits `ResultState.Error` if the list is empty).
    - Exposes `moviesState: StateFlow<ResultState<List<Movie>>>` starting at `ResultState.Loading`.
    - Maintains `movieList`, `currentPage`, `isLoading`, and `isLastPage`.
    - On `page > 1` failure when `movieList` is non-empty, sets `isLastPage = true` and preserves the loaded list.
 7. **UI & Pagination (`ui/home/MovieList.kt`):**
-   - Calls `viewModel.fetchPopularMovies()` in `LaunchedEffect(Unit)` if not already `Success`.
+   - Obtains `MoviesViewModel` via `viewModel(factory = MoviesViewModelFactory())` and calls `viewModel.fetchPopularMovies()` in `LaunchedEffect(Unit)` if not already `Success`.
    - Observes `listState = rememberLazyListState()` via `snapshotFlow` and passes `state = listState` to `LazyColumn` to trigger `viewModel.loadNextPage()` when the last item becomes visible.
    - Displays `LoadingIndicator()` during loading, `MovieItem` cards on success, and `CommonTextView` + a **Retry** `Button` on error.
 

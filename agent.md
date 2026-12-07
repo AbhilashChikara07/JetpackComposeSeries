@@ -29,7 +29,7 @@ Follow these rules before planning or making any change in this repository.
 
 ## 3. Networking, Data & Permissions Rules
 
-- **Follow the repository pattern:** Keep network calls inside `ApiService` → `MoviesRepository` (wrapped in `ResultState` on `Dispatchers.IO`) → `ViewModel` (`StateFlow`) → Composable UI. Do not call `RetrofitClient.api` directly from composables.
+- **Follow the repository pattern:** Keep network calls inside `ApiService` → `MoviesRepository` (wrapped in `ResultState` on `Dispatchers.IO`, always rethrowing `CancellationException`) → `ViewModel` (`StateFlow`, with `CoroutineExceptionHandler` on root `viewModelScope.launch` calls) → Composable UI. Do not call `RetrofitClient.api` directly from composables.
 - **Preserve fallback & pagination behavior:**
   - Keep `MoviesFallbackData` page-1 fallback intact in `MoviesRepository` unless explicitly asked to change/remove it.
   - Keep `state = listState` wired to `LazyColumn` in `MovieList.kt` and preserve `isLastPage` / `movieList` guards in `MoviesViewModel` so pagination does not wipe loaded items or loop infinitely on errors.
