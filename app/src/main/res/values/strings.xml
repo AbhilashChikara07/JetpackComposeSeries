@@ -32,4 +32,9 @@
     <string name="sample_profile_name">Name: Abhilash Chikara</string>
     <string name="sample_profile_email">Email: abhilash@example.com</string>
     <string name="sample_profile_password">Password: ********</string>
+    <string name="profile_name_format">Name: %1$s</string>
+    <string name="profile_email_format">Email: %1$s</string>
+    <string name="profile_password_format">Password: %1$s</string>
+    <string name="chat_message_format">%1$s: %2$s</string>
+    <string name="empty_credentials_error">Email and password are required</string>
 </resources>

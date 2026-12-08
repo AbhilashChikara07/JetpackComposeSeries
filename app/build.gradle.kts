@@ -100,6 +100,11 @@ dependencies {
     implementation("com.github.bumptech.glide:glide:4.16.0")
     kapt("com.github.bumptech.glide:compiler:4.16.0")
 
+    // --- Room Local Database ---
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    kapt(libs.androidx.room.compiler)
+
     // --- Shimmer (for Loading Placeholders) ---
     implementation("com.valentinilk.shimmer:compose-shimmer:1.3.1")
 
@@ -113,6 +118,9 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
     debugImplementation("androidx.compose.ui:ui-tooling:1.5.0")
+
+    // --- Unit Testing ---
+    testImplementation(libs.junit)
 }
 
 //dependencies {
