@@ -1,8 +1,7 @@
 package com.chikara.jetpackcomposeseries.feature.profile.data.repository
 
-import com.chikara.jetpackcomposeseries.core.common.DomainError
-import com.chikara.jetpackcomposeseries.core.common.DomainResult
 import com.chikara.jetpackcomposeseries.core.common.Logger
+import com.chikara.jetpackcomposeseries.core.network.NetworkResult
 import com.chikara.jetpackcomposeseries.feature.auth.domain.repository.AuthRepository
 import com.chikara.jetpackcomposeseries.feature.profile.data.local.ProfileLocalDataSource
 import com.chikara.jetpackcomposeseries.feature.profile.domain.model.UserProfile
@@ -16,16 +15,16 @@ class ProfileRepositoryImpl(
     private val authRepository: AuthRepository
 ) : ProfileRepository {
 
-    override suspend fun getUserProfile(): DomainResult<UserProfile> =
+    override suspend fun getUserProfile(): NetworkResult<UserProfile> =
         withContext(Dispatchers.IO) {
             try {
                 val currentEmail = authRepository.getCurrentUser()?.email
-                DomainResult.Success(localDataSource.getProfile(currentEmail))
+                NetworkResult.Success(localDataSource.getProfile(currentEmail))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Logger.e("ProfileRepositoryImpl", "Failed to load user profile", e)
-                DomainResult.Error(DomainError.Unknown(e.localizedMessage))
+                NetworkResult.Error(message = e.localizedMessage)
             }
         }
 }

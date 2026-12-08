@@ -1,7 +1,8 @@
 package com.chikara.jetpackcomposeseries
 
-import com.chikara.jetpackcomposeseries.core.common.DomainError
-import com.chikara.jetpackcomposeseries.core.common.DomainResult
+import com.chikara.jetpackcomposeseries.core.network.ApiException
+import com.chikara.jetpackcomposeseries.core.network.ErrorInterceptor
+import com.chikara.jetpackcomposeseries.core.network.NetworkResult
 import com.chikara.jetpackcomposeseries.feature.auth.domain.model.AuthUser
 import com.chikara.jetpackcomposeseries.feature.auth.domain.repository.AuthRepository
 import com.chikara.jetpackcomposeseries.feature.auth.domain.usecase.LoginUseCase
@@ -24,10 +25,20 @@ import com.chikara.jetpackcomposeseries.feature.profile.data.local.ProfileLocalD
 import com.chikara.jetpackcomposeseries.feature.profile.data.repository.ProfileRepositoryImpl
 import com.chikara.jetpackcomposeseries.feature.profile.domain.usecase.GetUserProfileUseCase
 import kotlinx.coroutines.runBlocking
+import okhttp3.Call
+import okhttp3.Connection
+import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.net.SocketTimeoutException
+import java.util.concurrent.TimeUnit
 
 class CleanArchitectureUseCasesTest {
 
@@ -48,6 +59,61 @@ class CleanArchitectureUseCasesTest {
         }
     }
 
+    private fun fakeChain(onProceed: (Request) -> Response): Interceptor.Chain {
+        val request = Request.Builder().url("https://api.themoviedb.org/3/movie/popular").build()
+        return object : Interceptor.Chain {
+            override fun request(): Request = request
+            override fun proceed(request: Request): Response = onProceed(request)
+            override fun connection(): Connection? = null
+            override fun call(): Call = throw UnsupportedOperationException()
+            override fun connectTimeoutMillis(): Int = 5000
+            override fun withConnectTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
+            override fun readTimeoutMillis(): Int = 15000
+            override fun withReadTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
+            override fun writeTimeoutMillis(): Int = 15000
+            override fun withWriteTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
+        }
+    }
+
+    @Test
+    fun `errorInterceptor maps HTTP error json status_message to ApiException`() {
+        val interceptor = ErrorInterceptor()
+        val chain = fakeChain { req ->
+            Response.Builder()
+                .request(req)
+                .protocol(Protocol.HTTP_1_1)
+                .code(401)
+                .message("Unauthorized")
+                .body("""{"status_message":"Invalid API key: You must be granted a valid key."}""".toResponseBody("application/json".toMediaType()))
+                .build()
+        }
+
+        val thrown = try {
+            interceptor.intercept(chain)
+            null
+        } catch (e: ApiException) {
+            e
+        }
+
+        assertEquals(401, thrown?.code)
+        assertEquals("Error 401: Invalid API key: You must be granted a valid key.", thrown?.message)
+    }
+
+    @Test
+    fun `errorInterceptor maps SocketTimeoutException to custom ApiException`() {
+        val interceptor = ErrorInterceptor()
+        val chain = fakeChain { throw SocketTimeoutException("timeout") }
+
+        val thrown = try {
+            interceptor.intercept(chain)
+            null
+        } catch (e: ApiException) {
+            e
+        }
+
+        assertEquals("Request timed out. Please try again.", thrown?.message)
+    }
+
     @Test
     fun `getPopularMoviesUseCase returns repository movies`() = runBlocking {
         val sampleMovies = listOf(
@@ -60,14 +126,14 @@ class CleanArchitectureUseCasesTest {
             )
         )
         val fakeRepository = object : MoviesRepository {
-            override suspend fun getPopularMovies(page: Int, language: String): DomainResult<List<Movie>> {
-                return DomainResult.Success(sampleMovies)
+            override suspend fun getPopularMovies(page: Int, language: String): NetworkResult<List<Movie>> {
+                return NetworkResult.Success(sampleMovies)
             }
         }
 
         val result = GetPopularMoviesUseCase(fakeRepository)(page = 1)
-        assertTrue(result is DomainResult.Success)
-        assertEquals(sampleMovies, (result as DomainResult.Success).data)
+        assertTrue(result is NetworkResult.Success)
+        assertEquals(sampleMovies, (result as NetworkResult.Success).data)
     }
 
     @Test
@@ -100,14 +166,14 @@ class CleanArchitectureUseCasesTest {
         )
 
         val liveResult = repository.getPopularMovies(page = 1, language = "en-US")
-        assertTrue(liveResult is DomainResult.Success)
-        assertEquals("Live Movie", (liveResult as DomainResult.Success).data.first().title)
+        assertTrue(liveResult is NetworkResult.Success)
+        assertEquals("Live Movie", (liveResult as NetworkResult.Success).data.first().title)
         assertEquals(1, fakeDao.getMoviesByPage(1).size)
 
         shouldFail = true
         val cachedResult = repository.getPopularMovies(page = 1, language = "en-US")
-        assertTrue(cachedResult is DomainResult.Success)
-        assertEquals("Live Movie", (cachedResult as DomainResult.Success).data.first().title)
+        assertTrue(cachedResult is NetworkResult.Success)
+        assertEquals("Live Movie", (cachedResult as NetworkResult.Success).data.first().title)
     }
 
     @Test
@@ -125,8 +191,8 @@ class CleanArchitectureUseCasesTest {
         )
 
         val result = repository.getPopularMovies(page = 1, language = "en-US")
-        assertTrue(result is DomainResult.Success)
-        assertEquals(20, (result as DomainResult.Success).data.size)
+        assertTrue(result is NetworkResult.Success)
+        assertEquals(20, (result as NetworkResult.Success).data.size)
         assertEquals(20, fakeDao.getMoviesByPage(1).size)
         assertEquals("Avengers: Doomsday", fakeDao.getMoviesByPage(1).first().title)
     }
@@ -135,8 +201,8 @@ class CleanArchitectureUseCasesTest {
     fun `getChatMessagesUseCase loads local chat messages`() = runBlocking {
         val result = GetChatMessagesUseCase(ChatRepositoryImpl(ChatLocalDataSource()))()
 
-        assertTrue(result is DomainResult.Success)
-        val messages = (result as DomainResult.Success).data
+        assertTrue(result is NetworkResult.Success)
+        val messages = (result as NetworkResult.Success).data
         assertEquals(4, messages.size)
         assertEquals("John", messages.first().sender)
     }
@@ -145,10 +211,10 @@ class CleanArchitectureUseCasesTest {
     fun `getUserProfileUseCase uses authenticated email when signed in`() = runBlocking {
         val fakeAuthRepo = object : AuthRepository {
             override fun getCurrentUser(): AuthUser = AuthUser("uid-1", "chikara@example.com")
-            override suspend fun login(email: String, password: String): DomainResult<AuthUser> =
-                DomainResult.Success(getCurrentUser())
-            override suspend fun createAccount(email: String, password: String): DomainResult<AuthUser> =
-                DomainResult.Success(getCurrentUser())
+            override suspend fun login(email: String, password: String): NetworkResult<AuthUser> =
+                NetworkResult.Success(getCurrentUser())
+            override suspend fun createAccount(email: String, password: String): NetworkResult<AuthUser> =
+                NetworkResult.Success(getCurrentUser())
             override fun signOut() = Unit
         }
 
@@ -156,27 +222,27 @@ class CleanArchitectureUseCasesTest {
             ProfileRepositoryImpl(ProfileLocalDataSource(), fakeAuthRepo)
         )()
 
-        assertTrue(result is DomainResult.Success)
-        assertEquals("chikara@example.com", (result as DomainResult.Success).data.email)
+        assertTrue(result is NetworkResult.Success)
+        assertEquals("chikara@example.com", (result as NetworkResult.Success).data.email)
     }
 
     @Test
-    fun `login and signup use cases return EmptyCredentials on blank input`() = runBlocking {
+    fun `login and signup use cases return Error on blank input`() = runBlocking {
         val fakeAuthRepo = object : AuthRepository {
             override fun getCurrentUser(): AuthUser? = null
-            override suspend fun login(email: String, password: String): DomainResult<AuthUser> =
-                DomainResult.Success(AuthUser("1", email))
-            override suspend fun createAccount(email: String, password: String): DomainResult<AuthUser> =
-                DomainResult.Success(AuthUser("1", email))
+            override suspend fun login(email: String, password: String): NetworkResult<AuthUser> =
+                NetworkResult.Success(AuthUser("1", email))
+            override suspend fun createAccount(email: String, password: String): NetworkResult<AuthUser> =
+                NetworkResult.Success(AuthUser("1", email))
             override fun signOut() = Unit
         }
 
         val loginResult = LoginUseCase(fakeAuthRepo)("   ", "123456")
         val signupResult = SignupUseCase(fakeAuthRepo)("user@test.com", "")
 
-        assertTrue(loginResult is DomainResult.Error)
-        assertEquals(DomainError.EmptyCredentials, (loginResult as DomainResult.Error).error)
-        assertTrue(signupResult is DomainResult.Error)
-        assertEquals(DomainError.EmptyCredentials, (signupResult as DomainResult.Error).error)
+        assertTrue(loginResult is NetworkResult.Error)
+        assertEquals("Email and password are required", (loginResult as NetworkResult.Error).message)
+        assertTrue(signupResult is NetworkResult.Error)
+        assertEquals("Email and password are required", (signupResult as NetworkResult.Error).message)
     }
 }

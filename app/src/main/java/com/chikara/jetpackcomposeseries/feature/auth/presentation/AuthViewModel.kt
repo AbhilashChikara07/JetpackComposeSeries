@@ -2,9 +2,8 @@ package com.chikara.jetpackcomposeseries.feature.auth.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.chikara.jetpackcomposeseries.core.common.DomainError
-import com.chikara.jetpackcomposeseries.core.common.DomainResult
 import com.chikara.jetpackcomposeseries.core.common.Logger
+import com.chikara.jetpackcomposeseries.core.network.NetworkResult
 import com.chikara.jetpackcomposeseries.feature.auth.domain.usecase.CheckAuthStatusUseCase
 import com.chikara.jetpackcomposeseries.feature.auth.domain.usecase.LoginUseCase
 import com.chikara.jetpackcomposeseries.feature.auth.domain.usecase.SignOutUseCase
@@ -27,7 +26,7 @@ class AuthViewModel(
 
     private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
         Logger.e("AuthViewModel", "Unhandled auth coroutine exception", throwable)
-        _uiState.value = AuthUiState.Error(DomainError.Unknown(throwable.localizedMessage))
+        _uiState.value = AuthUiState.Error(throwable.localizedMessage)
     }
 
     init {
@@ -47,8 +46,8 @@ class AuthViewModel(
         _uiState.value = AuthUiState.Loading
         viewModelScope.launch(exceptionHandler) {
             when (val result = loginUseCase(email, password)) {
-                is DomainResult.Success -> _uiState.value = AuthUiState.Authenticated(result.data)
-                is DomainResult.Error -> _uiState.value = AuthUiState.Error(result.error)
+                is NetworkResult.Success -> _uiState.value = AuthUiState.Authenticated(result.data)
+                is NetworkResult.Error -> _uiState.value = AuthUiState.Error(result.message)
             }
         }
     }
@@ -57,8 +56,8 @@ class AuthViewModel(
         _uiState.value = AuthUiState.Loading
         viewModelScope.launch(exceptionHandler) {
             when (val result = signupUseCase(email, password)) {
-                is DomainResult.Success -> _uiState.value = AuthUiState.Authenticated(result.data)
-                is DomainResult.Error -> _uiState.value = AuthUiState.Error(result.error)
+                is NetworkResult.Success -> _uiState.value = AuthUiState.Authenticated(result.data)
+                is NetworkResult.Error -> _uiState.value = AuthUiState.Error(result.message)
             }
         }
     }

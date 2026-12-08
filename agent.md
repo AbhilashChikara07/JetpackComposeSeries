@@ -14,17 +14,17 @@ Follow these rules before planning or making any change in this repository.
 ## 2. Clean Architecture & No-DI Rules
 
 - **Strict layer boundaries inside each `feature/<name>/`:**
-  - `domain/` must remain pure Kotlin (zero Android, Compose, Retrofit, or Firebase imports). Return `DomainResult<T>` / `DomainError` — never UI `Loading` states or hardcoded UI strings.
-  - `presentation/` (Screens, `*UiState`, `ViewModel`, `ViewModelProvider.Factory`) must only depend on `domain/`, `core/common/`, and `core/designsystem/` — never import `data/` or `NavController` directly into feature screens (pass navigation lambdas from `AppNavigation`).
+  - `domain/` must remain pure Kotlin (zero Android, Compose, Retrofit, or Firebase imports). Return `NetworkResult<T>` (`Success` / `Error`) — never UI `Loading` states.
+  - `presentation/` (Screens, `*UiState`, `ViewModel`, `ViewModelProvider.Factory`) must only depend on `domain/`, `core/common/`, `core/network/NetworkResult`, and `core/designsystem/` — never import `data/` or `NavController` directly into feature screens (pass navigation lambdas from `AppNavigation`).
   - `data/` implements `domain/repository/*` interfaces, owns remote DTOs (`*Dto.kt`), Room entities/DAOs (`*Entity.kt`, `*Dao.kt`), mappers (`toEntity()`, `toDomain()`), and coordinates remote/local data sources.
-  - Shared networking (`RetrofitClient` in `core/network/`) and shared Room DB (`AppDatabase` in `core/database/`) belong in `core/` (never inside a specific `feature/` package); feature-specific Retrofit interfaces (`ApiService`) and Room DAOs/Entities stay inside `feature/<name>/data/`.
+  - Shared networking (`RetrofitClient`, `ErrorInterceptor`, `ApiException`, `NetworkResult` in `core/network/`) and shared Room DB (`AppDatabase` in `core/database/`) belong in `core/` (never inside a specific `feature/` package); feature-specific Retrofit interfaces (`ApiService`) and Room DAOs/Entities stay inside `feature/<name>/data/`.
 - **No DI frameworks (no Hilt/Koin) unless requested:** Wire dependencies manually in `core/di/AppContainer.kt` and `ViewModelProvider.Factory` classes.
 
 ---
 
 ## 3. Design System, Strings & Conventions
 
-- **Use `core/designsystem/`:** Reuse `CommonOutlinedTextField`, `CommonButton`, `CommonTextView`, `LoadingIndicator`, `CommonBottomNavigationBar`, `GlideImageView`, and `DomainError.toDisplayMessage()`.
+- **Use `core/designsystem/`:** Reuse `CommonOutlinedTextField`, `CommonButton`, `CommonTextView`, `LoadingIndicator`, `CommonBottomNavigationBar`, and `GlideImageView`.
 - **Follow the color & typography system:** Use `colorResource(R.color.*)` and `AppTypography.<role>[<size>]` (sizes in `fontSizes`: `8, 12, 14, ..., 44`).
 - **Centralize all strings in `strings.xml` (Single Source of Truth):**
   - **Never** hardcode UI text, labels, button titles, error messages, or `contentDescription` strings in Kotlin/Compose files.

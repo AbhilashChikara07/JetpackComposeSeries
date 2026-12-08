@@ -2,9 +2,8 @@ package com.chikara.jetpackcomposeseries.feature.movies.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.chikara.jetpackcomposeseries.core.common.DomainError
-import com.chikara.jetpackcomposeseries.core.common.DomainResult
 import com.chikara.jetpackcomposeseries.core.common.Logger
+import com.chikara.jetpackcomposeseries.core.network.NetworkResult
 import com.chikara.jetpackcomposeseries.feature.movies.domain.model.Movie
 import com.chikara.jetpackcomposeseries.feature.movies.domain.usecase.GetPopularMoviesUseCase
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -32,7 +31,7 @@ class MoviesViewModel(
             if (movieList.isEmpty()) {
                 state.copy(
                     isLoading = false,
-                    error = DomainError.Unknown(throwable.localizedMessage)
+                    errorMessage = throwable.localizedMessage
                 )
             } else {
                 state.copy(isLoading = false, isLastPage = true)
@@ -49,12 +48,12 @@ class MoviesViewModel(
 
         isRequestInFlight = true
         if (page == 1) {
-            _uiState.update { it.copy(isLoading = true, error = null) }
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         }
 
         viewModelScope.launch(exceptionHandler) {
             when (val result = getPopularMoviesUseCase(page = page)) {
-                is DomainResult.Success -> {
+                is NetworkResult.Success -> {
                     val newMovies = result.data
                     if (newMovies.isEmpty()) {
                         _uiState.update { it.copy(isLoading = false, isLastPage = true) }
@@ -65,16 +64,16 @@ class MoviesViewModel(
                             it.copy(
                                 isLoading = false,
                                 movies = movieList.toList(),
-                                error = null
+                                errorMessage = null
                             )
                         }
                     }
                 }
 
-                is DomainResult.Error -> {
+                is NetworkResult.Error -> {
                     _uiState.update { state ->
                         if (movieList.isEmpty()) {
-                            state.copy(isLoading = false, error = result.error)
+                            state.copy(isLoading = false, errorMessage = result.message)
                         } else {
                             state.copy(isLoading = false, isLastPage = true)
                         }

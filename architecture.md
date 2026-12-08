@@ -14,7 +14,7 @@ Presentation (feature/*/presentation/)
         │ invokes
         ▼
 Domain (feature/*/domain/) — Pure Kotlin (no Android / Compose / Retrofit / Firebase imports)
-  Domain Models + Repository Interfaces + UseCases + DomainResult / DomainError
+  Domain Models + Repository Interfaces + UseCases + NetworkResult (Success / Error)
         ▲ implements
         │
 Data (feature/*/data/)
@@ -33,14 +33,15 @@ app/src/main/java/com/chikara/jetpackcomposeseries/
 ├── MainActivity.kt
 ├── core/
 │   ├── common/
-│   │   ├── DomainError.kt
-│   │   ├── DomainResult.kt
 │   │   └── Logger.kt
 │   ├── database/
 │   │   └── AppDatabase.kt
 │   ├── di/
 │   │   └── AppContainer.kt
 │   ├── network/
+│   │   ├── ApiException.kt
+│   │   ├── ErrorInterceptor.kt
+│   │   ├── NetworkResult.kt
 │   │   └── RetrofitClient.kt
 │   └── designsystem/
 │       ├── components/
@@ -49,7 +50,6 @@ app/src/main/java/com/chikara/jetpackcomposeseries/
 │       │   ├── CommonButton.kt
 │       │   ├── CommonOutlinedTextField.kt
 │       │   ├── CommonTextView.kt
-│       │   ├── DomainErrorMapper.kt
 │       │   ├── GlideImageView.kt
 │       │   └── LoadingIndicator.kt
 │       └── theme/
@@ -89,7 +89,7 @@ app/src/main/java/com/chikara/jetpackcomposeseries/
 
 - **`navigation/AppNavigation.kt`:** Owns `rememberNavController()` and passes navigation callbacks (`onNavigateToHome`, `onNavigateToLogin`, `onNavigateToSignup`, `onSignedOut`) into screens so feature screens remain decoupled from `NavController`.
 - **ViewModels:** All ViewModels (`AuthViewModel`, `MoviesViewModel`, `ChatViewModel`, `ProfileViewModel`) expose immutable `StateFlow<*UiState>` collected via `collectAsStateWithLifecycle()`, attach `CoroutineExceptionHandler` to `viewModelScope.launch`, and delegate business logic to domain UseCases.
-- **Typed Domain Errors:** `domain/` returns `DomainResult<T>` (`Success` / `Error(DomainError)`), and `presentation/` maps `DomainError` to localized strings via `DomainError.toDisplayMessage()` (`strings.xml`).
+- **Error Handling & `NetworkResult`:** `ErrorInterceptor` in `core/network/` converts HTTP status codes, TMDB error payloads, and network timeouts/host errors into `ApiException(code, message)`. Repositories and UseCases return `NetworkResult<T>` (`Success` / `Error(message, code)`), and ViewModels map errors into `*UiState` (`errorMessage: String?`).
 
 ---
 

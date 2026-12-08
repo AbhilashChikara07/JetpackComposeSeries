@@ -2,9 +2,8 @@ package com.chikara.jetpackcomposeseries.feature.chat.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.chikara.jetpackcomposeseries.core.common.DomainError
-import com.chikara.jetpackcomposeseries.core.common.DomainResult
 import com.chikara.jetpackcomposeseries.core.common.Logger
+import com.chikara.jetpackcomposeseries.core.network.NetworkResult
 import com.chikara.jetpackcomposeseries.feature.chat.domain.usecase.GetChatMessagesUseCase
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +22,7 @@ class ChatViewModel(
     private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
         Logger.e("ChatViewModel", "Unhandled chat coroutine exception", throwable)
         _uiState.update {
-            it.copy(isLoading = false, error = DomainError.Unknown(throwable.localizedMessage))
+            it.copy(isLoading = false, errorMessage = throwable.localizedMessage)
         }
     }
 
@@ -32,14 +31,14 @@ class ChatViewModel(
     }
 
     fun loadMessages() {
-        _uiState.update { it.copy(isLoading = true, error = null) }
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch(exceptionHandler) {
             when (val result = getChatMessagesUseCase()) {
-                is DomainResult.Success -> _uiState.update {
-                    it.copy(isLoading = false, messages = result.data, error = null)
+                is NetworkResult.Success -> _uiState.update {
+                    it.copy(isLoading = false, messages = result.data, errorMessage = null)
                 }
-                is DomainResult.Error -> _uiState.update {
-                    it.copy(isLoading = false, error = result.error)
+                is NetworkResult.Error -> _uiState.update {
+                    it.copy(isLoading = false, errorMessage = result.message)
                 }
             }
         }

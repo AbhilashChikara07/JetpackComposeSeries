@@ -2,9 +2,8 @@ package com.chikara.jetpackcomposeseries.feature.profile.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.chikara.jetpackcomposeseries.core.common.DomainError
-import com.chikara.jetpackcomposeseries.core.common.DomainResult
 import com.chikara.jetpackcomposeseries.core.common.Logger
+import com.chikara.jetpackcomposeseries.core.network.NetworkResult
 import com.chikara.jetpackcomposeseries.feature.profile.domain.usecase.GetUserProfileUseCase
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +22,7 @@ class ProfileViewModel(
     private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
         Logger.e("ProfileViewModel", "Unhandled profile coroutine exception", throwable)
         _uiState.update {
-            it.copy(isLoading = false, error = DomainError.Unknown(throwable.localizedMessage))
+            it.copy(isLoading = false, errorMessage = throwable.localizedMessage)
         }
     }
 
@@ -32,14 +31,14 @@ class ProfileViewModel(
     }
 
     fun loadProfile() {
-        _uiState.update { it.copy(isLoading = true, error = null) }
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch(exceptionHandler) {
             when (val result = getUserProfileUseCase()) {
-                is DomainResult.Success -> _uiState.update {
-                    it.copy(isLoading = false, profile = result.data, error = null)
+                is NetworkResult.Success -> _uiState.update {
+                    it.copy(isLoading = false, profile = result.data, errorMessage = null)
                 }
-                is DomainResult.Error -> _uiState.update {
-                    it.copy(isLoading = false, error = result.error)
+                is NetworkResult.Error -> _uiState.update {
+                    it.copy(isLoading = false, errorMessage = result.message)
                 }
             }
         }

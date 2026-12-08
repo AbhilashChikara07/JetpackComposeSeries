@@ -16,7 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chikara.jetpackcomposeseries.R
 import com.chikara.jetpackcomposeseries.core.designsystem.components.CommonButton
 import com.chikara.jetpackcomposeseries.core.designsystem.components.LoadingIndicator
-import com.chikara.jetpackcomposeseries.core.designsystem.components.toDisplayMessage
 import com.chikara.jetpackcomposeseries.core.designsystem.theme.AppTypography
 
 @Composable
@@ -39,8 +38,8 @@ fun ProfileScreen(
 
         when {
             uiState.isLoading -> LoadingIndicator()
-            uiState.error != null -> Text(
-                text = uiState.error!!.toDisplayMessage(),
+            uiState.errorMessage != null -> Text(
+                text = uiState.errorMessage ?: stringResource(R.string.something_went_wrong),
                 style = AppTypography.bodyMedium[14]!!,
                 color = colorResource(R.color.gray_700)
             )

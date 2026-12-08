@@ -34,7 +34,6 @@ import com.chikara.jetpackcomposeseries.R
 import com.chikara.jetpackcomposeseries.core.designsystem.components.CommonTextView
 import com.chikara.jetpackcomposeseries.core.designsystem.components.GlideImageView
 import com.chikara.jetpackcomposeseries.core.designsystem.components.LoadingIndicator
-import com.chikara.jetpackcomposeseries.core.designsystem.components.toDisplayMessage
 import com.chikara.jetpackcomposeseries.core.designsystem.theme.AppTypography
 import com.chikara.jetpackcomposeseries.feature.movies.domain.model.Movie
 
@@ -60,7 +59,7 @@ fun MoviesScreen(
             LoadingIndicator()
         }
 
-        uiState.error != null && uiState.movies.isEmpty() -> {
+        uiState.errorMessage != null && uiState.movies.isEmpty() -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -70,7 +69,7 @@ fun MoviesScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     CommonTextView(
-                        text = uiState.error!!.toDisplayMessage(),
+                        text = uiState.errorMessage ?: stringResource(R.string.something_went_wrong),
                         style = MaterialTheme.typography.bodyLarge,
                         maxLines = 4,
                         modifier = Modifier.padding(16.dp)

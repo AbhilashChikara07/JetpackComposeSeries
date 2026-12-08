@@ -6,7 +6,7 @@ An Android application built with **Kotlin**, **Jetpack Compose**, and **Full Pa
 
 ## Architecture
 
-- **`core/`** — Shared pure-Kotlin result/error/logging primitives (`DomainResult`, `DomainError`, `Logger`), global networking (`core/network/RetrofitClient.kt`), Room database (`core/database/AppDatabase.kt`), manual `AppContainer` (`core/di/AppContainer.kt`), and shared Compose design system (`core/designsystem/`)
+- **`core/`** — Shared logging (`Logger`), global networking + centralized error handling (`core/network/`: `RetrofitClient`, `ErrorInterceptor`, `ApiException`, `NetworkResult`), Room database (`core/database/AppDatabase.kt`), manual `AppContainer` (`core/di/AppContainer.kt`), and shared Compose design system (`core/designsystem/`)
 - **`feature/auth/`** — `data`, `domain`, and `presentation` layers for Firebase Login & Signup
 - **`feature/movies/`** — `data` (`MovieDto`, Room `MovieEntity` + `MovieDao`, mappers, repository), `domain`, and `presentation` layers for TMDB popular movies, pagination, Room caching, and page-1 fallback
 - **`feature/chat/`** — `data`, `domain`, and `presentation` layers for Chat messages

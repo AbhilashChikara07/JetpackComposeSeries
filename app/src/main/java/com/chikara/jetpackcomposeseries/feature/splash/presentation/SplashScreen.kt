@@ -20,7 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chikara.jetpackcomposeseries.R
-import com.chikara.jetpackcomposeseries.core.designsystem.components.toDisplayMessage
 import com.chikara.jetpackcomposeseries.core.designsystem.theme.AppTypography
 import com.chikara.jetpackcomposeseries.feature.auth.presentation.AuthUiState
 import com.chikara.jetpackcomposeseries.feature.auth.presentation.AuthViewModel
@@ -39,7 +38,7 @@ fun SplashScreen(
     val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val errorMessage = (uiState as? AuthUiState.Error)?.error?.toDisplayMessage()
+    val fallbackErrorMessage = stringResource(R.string.something_went_wrong)
 
     LaunchedEffect(Unit) {
         systemUiController.setStatusBarColor(
@@ -53,9 +52,11 @@ fun SplashScreen(
         )
         delay(1000)
 
-        when (uiState) {
+        when (val state = uiState) {
             is AuthUiState.Authenticated -> onNavigateToHome()
-            is AuthUiState.Error -> errorMessage?.let { snackbarHostState.showSnackbar(message = it) }
+            is AuthUiState.Error -> {
+                snackbarHostState.showSnackbar(message = state.message ?: fallbackErrorMessage)
+            }
             is AuthUiState.Unauthenticated -> onNavigateToLogin()
             AuthUiState.Loading -> Unit
         }

@@ -35,7 +35,6 @@ import com.chikara.jetpackcomposeseries.core.designsystem.components.CommonButto
 import com.chikara.jetpackcomposeseries.core.designsystem.components.CommonOutlinedTextField
 import com.chikara.jetpackcomposeseries.core.designsystem.components.CommonTextView
 import com.chikara.jetpackcomposeseries.core.designsystem.components.LoadingIndicator
-import com.chikara.jetpackcomposeseries.core.designsystem.components.toDisplayMessage
 import com.chikara.jetpackcomposeseries.core.designsystem.theme.AppTypography
 
 @Composable
@@ -51,13 +50,13 @@ fun SignupScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
 
-    val errorMessage = (uiState as? AuthUiState.Error)?.error?.toDisplayMessage()
+    val fallbackErrorMessage = stringResource(R.string.something_went_wrong)
 
     LaunchedEffect(uiState) {
-        when (uiState) {
+        when (val state = uiState) {
             is AuthUiState.Authenticated -> onNavigateToHome()
             is AuthUiState.Error -> {
-                errorMessage?.let { snackbarHostState.showSnackbar(message = it) }
+                snackbarHostState.showSnackbar(message = state.message ?: fallbackErrorMessage)
             }
             else -> Unit
         }

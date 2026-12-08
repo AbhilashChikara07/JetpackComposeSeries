@@ -29,7 +29,10 @@ object RetrofitClient {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
+    private val errorInterceptor = ErrorInterceptor()
+
     private val client: OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(errorInterceptor)
         .addInterceptor(authInterceptor)
         .addInterceptor(loggingInterceptor)
         .connectTimeout(5, TimeUnit.SECONDS)
