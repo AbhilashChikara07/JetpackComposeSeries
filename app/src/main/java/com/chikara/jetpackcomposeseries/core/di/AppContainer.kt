@@ -15,7 +15,7 @@ import com.chikara.jetpackcomposeseries.feature.movies.data.remote.ApiService
 import com.chikara.jetpackcomposeseries.feature.movies.data.remote.MoviesRemoteDataSource
 import com.chikara.jetpackcomposeseries.feature.movies.data.repository.MoviesRepositoryImpl
 import com.chikara.jetpackcomposeseries.feature.movies.domain.repository.MoviesRepository
-import com.chikara.jetpackcomposeseries.feature.profile.data.local.ProfileLocalDataSource
+import com.chikara.jetpackcomposeseries.feature.profile.data.local.UserProfileLocalDataSource
 import com.chikara.jetpackcomposeseries.feature.profile.data.repository.ProfileRepositoryImpl
 import com.chikara.jetpackcomposeseries.feature.profile.domain.repository.ProfileRepository
 
@@ -53,8 +53,8 @@ class AppContainer(context: Context) {
         ChatLocalDataSource()
     }
 
-    private val profileLocalDataSource: ProfileLocalDataSource by lazy {
-        ProfileLocalDataSource()
+    private val userProfileLocalDataSource: UserProfileLocalDataSource by lazy {
+        UserProfileLocalDataSource()
     }
 
     val authRepository: AuthRepository by lazy {
@@ -74,7 +74,7 @@ class AppContainer(context: Context) {
 
     val profileRepository: ProfileRepository by lazy {
         ProfileRepositoryImpl(
-            localDataSource = profileLocalDataSource,
+            localDataSource = userProfileLocalDataSource,
             authRepository = authRepository
         )
     }

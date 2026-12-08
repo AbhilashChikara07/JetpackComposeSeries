@@ -21,7 +21,7 @@ import com.chikara.jetpackcomposeseries.feature.movies.data.repository.MoviesRep
 import com.chikara.jetpackcomposeseries.feature.movies.domain.model.Movie
 import com.chikara.jetpackcomposeseries.feature.movies.domain.repository.MoviesRepository
 import com.chikara.jetpackcomposeseries.feature.movies.domain.usecase.GetPopularMoviesUseCase
-import com.chikara.jetpackcomposeseries.feature.profile.data.local.ProfileLocalDataSource
+import com.chikara.jetpackcomposeseries.feature.profile.data.local.UserProfileLocalDataSource
 import com.chikara.jetpackcomposeseries.feature.profile.data.repository.ProfileRepositoryImpl
 import com.chikara.jetpackcomposeseries.feature.profile.domain.usecase.GetUserProfileUseCase
 import kotlinx.coroutines.runBlocking
@@ -219,7 +219,7 @@ class CleanArchitectureUseCasesTest {
         }
 
         val result = GetUserProfileUseCase(
-            ProfileRepositoryImpl(ProfileLocalDataSource(), fakeAuthRepo)
+            ProfileRepositoryImpl(UserProfileLocalDataSource(), fakeAuthRepo)
         )()
 
         assertTrue(result is NetworkResult.Success)
