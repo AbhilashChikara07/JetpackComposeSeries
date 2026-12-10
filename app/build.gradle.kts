@@ -24,8 +24,10 @@ android {
         applicationId = "com.chikara.jetpackcomposeseries"
         minSdk = 28
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.3"
+        val ciVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull()
+        val ciVersionName = project.findProperty("versionName") as String?
+        versionCode = ciVersionCode ?: 4
+        versionName = ciVersionName ?: "1.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -72,6 +74,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // ✅ Updated Compose compiler for Kotlin 2.0–2.1 support

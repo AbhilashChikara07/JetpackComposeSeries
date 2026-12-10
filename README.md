@@ -36,3 +36,17 @@ An Android application built with **Kotlin**, **Jetpack Compose**, and **Full Pa
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n com.chikara.jetpackcomposeseries/.MainActivity
 ```
+
+---
+
+## CI/CD (GitHub Actions)
+
+- **[.github/workflows/android-ci.yml](.github/workflows/android-ci.yml)** — Runs `testDebugUnitTest`, `lintDebug`, and `assembleDebug` on pushes and pull requests to `main`.
+- **[.github/workflows/release-aab.yml](.github/workflows/release-aab.yml)** — Runs on `v*` tag pushes or manual `workflow_dispatch` to build and sign `app-release.aab`, upload the bundle and R8 `mapping.txt` as artifacts, and optionally publish to Google Play when `PLAY_STORE_SERVICE_ACCOUNT_JSON` is configured.
+
+Required GitHub Actions secrets for release builds (`Settings -> Secrets and variables -> Actions`):
+- `KEYSTORE_BASE64` — Base64 string of `app/upload-keystore.jks` (`base64 -i app/upload-keystore.jks`)
+- `KEYSTORE_STORE_PASSWORD`
+- `KEYSTORE_KEY_ALIAS`
+- `KEYSTORE_KEY_PASSWORD`
+- `PLAY_STORE_SERVICE_ACCOUNT_JSON` *(optional, for Google Play upload)*
