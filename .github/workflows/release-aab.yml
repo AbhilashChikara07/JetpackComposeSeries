@@ -97,14 +97,21 @@ jobs:
             app/build/outputs/bundle/release/app-release.aab
             app/build/outputs/mapping/release/mapping.txt
 
-      - name: Upload to Google Play (when service account secret is configured)
-        if: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON != '' }}
+      - name: Prepare Play Store service account (if configured)
+        id: play-config
         env:
           PLAY_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
-        run: printf '%s' "$PLAY_JSON" > play-service-account.json
+        run: |
+          if [ -n "$PLAY_JSON" ]; then
+            printf '%s' "$PLAY_JSON" > play-service-account.json
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::PLAY_STORE_SERVICE_ACCOUNT_JSON not set; skipping Google Play upload."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Publish bundle via upload-google-play
-        if: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON != '' }}
+        if: steps.play-config.outputs.enabled == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJson: play-service-account.json

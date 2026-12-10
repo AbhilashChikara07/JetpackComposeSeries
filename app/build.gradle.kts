@@ -26,8 +26,8 @@ android {
         targetSdk = 36
         val ciVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull()
         val ciVersionName = project.findProperty("versionName") as String?
-        versionCode = ciVersionCode ?: 4
-        versionName = ciVersionName ?: "1.0.3"
+        versionCode = ciVersionCode ?: 5
+        versionName = ciVersionName ?: "1.0.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
